@@ -1,0 +1,109 @@
+Implementation Plan — Support / Refund Form
+
+1. Review Existing Code
+•	Review the existing support/refund form and understand the current email OTP, order lookup, and submission flow. 
+•	Check the existing PHP structure, database connection, session handling, and available user/order classes. 
+•	Identify the existing fake submission logic that needs to be replaced. 
+
+2. Local Development Setup
+•	Create the required local configuration and database connection files. 
+•	Connect the project to the local bettashop_db database. 
+•	Prepare test order data so the refund form can be tested locally. 
+
+3. Database Implementation
+•	Create the required tickets table for storing refund/support requests. 
+•	Create the ticket_files table for storing uploaded photo metadata. 
+•	Add the required timestamps (created_at and modified_at) to the tables. 
+•	Add the relationship between tickets and uploaded files. 
+
+4. Backend Support Class
+•	Create support.class.php. 
+•	Add static functions for ticket and file database operations. 
+•	Keep database-related operations centralized in the support class. 
+
+5. OTP & Order Verification
+•	Review and fix the existing OTP email process. 
+•	Ensure the customer receives a 6-digit OTP. 
+•	Verify the OTP before allowing access to the refund form. 
+•	Retrieve the customer's orders using their verified email address. 
+
+6. Refund Ticket Submission
+•	Create submit_ticket.api.php. 
+•	Replace the existing fake submission with a real API request. 
+•	Validate the submitted refund information. 
+•	Save the ticket information into the tickets table. 
+•	Handle SKU selection and required form fields. 
+
+7. Photo Uploads
+•	Implement photo upload handling for refund evidence. 
+•	Validate file type and file size. 
+•	Generate secure stored filenames. 
+•	Save uploaded files under the appropriate ticket directory. 
+•	Store file metadata in ticket_files. 
+
+8. Frontend Flow & Error Handling
+•	Connect the support form to the backend API. 
+•	Prevent duplicate OTP requests by disabling the verification button while processing. 
+•	Ensure the button returns to the correct state when the customer changes their email. 
+•	Reset the form to the initial email stage after a successful submission. 
+•	Display appropriate validation and submission errors. 
+
+9. Testing
+•	Test the complete flow locally: 
+Email → OTP → Verify → Load Orders → Complete Form → Upload Photos → Submit → Save to Database → Display Success Form → Success/Reset
+•	Test single and multiple photo uploads. 
+•	Verify that ticket records and uploaded file metadata are correctly saved. 
+•	Test invalid form data, OTP failures, and duplicate button clicks. 
+
+10. Final Verification
+•	Confirm the complete refund/support workflow works correctly. 
+•	Check that uploaded files exist on disk and match their ticket_files database records. 
+•	Confirm no production credentials are included in the local configuration.
+
+
+        
+Folder Structure Plan:
+
+bettashop/
+├── database/
+│   ├── bettashop_db.sql
+│   ├── local_schema.sql
+│   ├── seed_test_order.sql
+│   └── tickets_schema.sql
+│
+├── public/
+│   │
+│   ├── email/
+│   │   ├── templates/
+│   │   │   └── otp.html
+│   │   ├── local_mail_log.txt
+│   │   └── mailer.php
+│   │
+│   ├── includes/
+│   │   ├── config.inc.php
+│   │   ├── dbh.inc.php
+│   │   ├── support.class.php
+│   │   └── users.class.php
+│   │
+│   ├── style/
+│   │   └── support.css
+│   │
+│   ├── support/
+│   │   ├── index.php
+│   │   ├── otp_email.api.php
+│   │   ├── otp_verify.api.php
+│   │   └── submit_ticket.api.php
+│   │
+│   └── uploads/             //ticket_files
+│       ├── tickets/
+│       │   ├── 3/
+│       │   ├── 4/
+│       │   ├── 5/
+│       │   ├── 6/
+│       │   ├── .gitkeep
+│       │   └── .htaccess
+│
+├── reference/
+│   └── jaylyn_support_template.php
+│
+└── README.md
